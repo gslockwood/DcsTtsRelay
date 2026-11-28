@@ -2,5 +2,6 @@
   "UdpPort": 5019,
   "ExternalAudioExe": "E:\\Program Files\\DCS-SimpleRadio-Standalone\\ExternalAudio\\DCS-SR-ExternalAudio.exe",
   "SrsPort": 5002,
-  "SpeechTimeoutSec": 60
+  "SpeechTimeoutSec": 60,
+  "LogEachMessage": false
 }

@@ -12,6 +12,8 @@ namespace DcsTtsRelay
             @"E:\Program Files\DCS-SimpleRadio-Standalone\ExternalAudio\DCS-SR-ExternalAudio.exe";
         public int SrsPort { get; set; } = 5002;
         public int SpeechTimeoutSec { get; set; } = 60;
+        /// <summary>true = a log line for every message received and spoken; false = start-up, errors, timeouts, stops only.</summary>
+        public bool LogEachMessage { get; set; } = false;
 
         public static RelaySettings Load()
         {

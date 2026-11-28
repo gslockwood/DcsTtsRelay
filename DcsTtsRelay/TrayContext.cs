@@ -69,7 +69,8 @@ namespace DcsTtsRelay
                     RelayLog.Write($"ignored (no text): {e.Message}");
                     return;
                 }
-                RelayLog.Write($"received: {req}");
+                if( _settings.LogEachMessage )
+                    RelayLog.Write($"received: {req}");
                 _queue.Enqueue(req);
             }
             catch( Exception ex )

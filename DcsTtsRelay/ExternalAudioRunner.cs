@@ -75,7 +75,8 @@ namespace DcsTtsRelay
                         : $"TIMEOUT after {settings.SpeechTimeoutSec} s -- killed: {req}");
                     return;
                 }
-                RelayLog.Write($"spoken in {sw.Elapsed.TotalSeconds:0.0} s (exit {p.ExitCode}): {req}");
+                if( settings.LogEachMessage || p.ExitCode != 0 )
+                    RelayLog.Write($"spoken in {sw.Elapsed.TotalSeconds:0.0} s (exit {p.ExitCode}): {req}");
             }
             catch( Exception ex )
             {
