@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>DcsTtsRelay</RootNamespace>
+    <AssemblyName>DcsTtsRelay</AssemblyName>
+    <Company>GreenFlashSoftware</Company>
+    <Product>DCS TTS Relay</Product>
+    <!-- 2026-11-27: a Release build also PUBLISHES a standalone single-file exe (no .NET install needed) to
+         ..\publish\DcsTtsRelay.exe (+ DcsTtsRelay.json). StartDCS.ps1 starts that one. -->
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <PublishDir>$(MSBuildProjectDirectory)\..\publish\</PublishDir>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(_DcsTtsRelayPublishing)' == 'true'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\UdpStringServerLibrary\UdpStringServerLibrary\UdpStringServerLibrary.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="DcsTtsRelay.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </None>
+  </ItemGroup>
+
+  <!-- After a normal Release build: publish (self-contained, single file). The flag stops the publish from
+       triggering itself again. -->
+  <Target Name="DcsTtsRelayPublishAfterRelease" AfterTargets="Build"
+          Condition="'$(Configuration)' == 'Release' And '$(_DcsTtsRelayPublishing)' != 'true'">
+    <Message Importance="high" Text="DcsTtsRelay: publishing the single-file exe to $(PublishDir)" />
+    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish"
+             Properties="Configuration=Release;_DcsTtsRelayPublishing=true" />
+  </Target>
+
+</Project>
