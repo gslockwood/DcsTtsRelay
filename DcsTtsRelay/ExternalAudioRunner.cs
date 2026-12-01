@@ -62,7 +62,9 @@ namespace DcsTtsRelay
                     return;
                 }
                 using CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                timeout.CancelAfter(TimeSpan.FromSeconds(settings.SpeechTimeoutSec));
+                // 2026-12-01: long texts (a briefing with 4 objectives) were cut at 60 s -- the limit grows with the text
+                int limitSec = Math.Max(settings.SpeechTimeoutSec, 20 + (req.Text?.Length ?? 0) / 8);
+                timeout.CancelAfter(TimeSpan.FromSeconds(limitSec));
                 try
                 {
                     await p.WaitForExitAsync(timeout.Token);
@@ -72,7 +74,7 @@ namespace DcsTtsRelay
                     try { p.Kill(true); } catch { /* already gone */ }
                     RelayLog.Write(ct.IsCancellationRequested
                         ? $"STOPPED after {sw.Elapsed.TotalSeconds:0.0} s -- killed: {req}"
-                        : $"TIMEOUT after {settings.SpeechTimeoutSec} s -- killed: {req}");
+                        : $"TIMEOUT after {limitSec} s -- killed: {req}");
                     return;
                 }
                 if( settings.LogEachMessage || p.ExitCode != 0 )
