@@ -10,6 +10,8 @@
     <AssemblyName>DcsTtsRelay</AssemblyName>
     <Company>GreenFlashSoftware</Company>
     <Product>DCS TTS Relay</Product>
+	  <!-- 1.1.0.0 not in git yet-->
+    <Version>1.1.0.0</Version>
     <!-- 2026-11-27: a Release build also PUBLISHES a standalone single-file exe (no .NET install needed) to
          ..\publish\DcsTtsRelay.exe (+ DcsTtsRelay.json). StartDCS.ps1 starts that one. -->
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>

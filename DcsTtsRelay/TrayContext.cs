@@ -27,6 +27,9 @@ namespace DcsTtsRelay
             _server.MessageReceived += OnMessage;
             _server.Start();
             RelayLog.Write($"listening on UDP {_settings.UdpPort}; exe {_settings.ExternalAudioExe}; SRS port {_settings.SrsPort}");
+            RelayLog.Write(_settings.UseGoogle // 2026-12-07
+                ? $"Google TTS: ON (key {_settings.GoogleCredentialsFile})"
+                : $"Google TTS: off (no key at {_settings.GoogleCredentialsFile}) -- Windows voices");
 
             ContextMenuStrip menu = new();
             menu.Items.Add("Test message (305 AM, Blue)", null, (_, _) => _queue.Enqueue(new SpeechRequest

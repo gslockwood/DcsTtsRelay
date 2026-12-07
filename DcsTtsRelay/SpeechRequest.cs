@@ -24,6 +24,8 @@ namespace DcsTtsRelay
         [JsonPropertyName("volume")] public double? Volume { get; set; }
         /// <summary>Who is talking (Basic.TTS_SPEAKERS key, e.g. "Mission"); "stop" cuts this speaker off.</summary>
         [JsonPropertyName("speaker")] public string? Speaker { get; set; }
+        /// <summary>2026-12-07: the Google voice Lua chose (Basic.VoiceFor: role / callsign / carrier); null = GoogleVoices map.</summary>
+        [JsonPropertyName("gvoice")] public string? GoogleVoice { get; set; }
 
         /// <summary>Arrival number, stamped on enqueue: a later "stop" for this speaker drops the request.</summary>
         [JsonIgnore] public long Seq { get; set; }

@@ -15,6 +15,21 @@ namespace DcsTtsRelay
         /// <summary>true = a log line for every message received and spoken; false = start-up, errors, timeouts, stops only.</summary>
         public bool LogEachMessage { get; set; } = false;
 
+        /// <summary>2026-12-07: Google TTS key (service-account JSON). Missing = Windows voices as before.</summary>
+        public string GoogleCredentialsFile { get; set; } = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "GreenFlashSoftware", "DcsTtsRelay", "google-tts.json");
+        /// <summary>2026-12-07: Google voice per speaker (SpeechRequest.Speaker); "Default" for any other.</summary>
+        public Dictionary<string, string> GoogleVoices { get; set; } = new()
+        {
+            ["Default"] = "en-US-Neural2-C",
+            ["Mission"] = "en-US-Neural2-F",  // briefer (was Catherine)
+            ["Magic"]   = "en-GB-Neural2-A",  // AWACS (was Hazel, British)
+            ["Carrier"] = "en-US-Neural2-J",  // carrier (was Mark)
+        };
+        /// <summary>2026-12-07: true when the Google key file is there.</summary>
+        public bool UseGoogle => File.Exists(GoogleCredentialsFile);
+
         public static RelaySettings Load()
         {
             string path = Path.Combine(AppContext.BaseDirectory, "DcsTtsRelay.json");

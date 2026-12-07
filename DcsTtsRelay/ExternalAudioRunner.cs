@@ -9,7 +9,8 @@ namespace DcsTtsRelay
     /// </summary>
     internal sealed class ExternalAudioRunner(RelaySettings settings)
     {
-        public async Task SpeakAsync(SpeechRequest req, CancellationToken ct)
+        /// <param name="windowsOnly">2026-12-07: true = no Google (the retry after a Google failure)</param>
+        public async Task SpeakAsync(SpeechRequest req, CancellationToken ct, bool windowsOnly = false)
         {
             if( string.IsNullOrWhiteSpace(req.Text) )
                 return;
@@ -37,7 +38,17 @@ namespace DcsTtsRelay
             {
                 psi.ArgumentList.Add("-v"); psi.ArgumentList.Add(v.ToString("0.0", CultureInfo.InvariantCulture));
             }
-            if( !string.IsNullOrWhiteSpace(req.Voice) )
+            bool google = settings.UseGoogle && !windowsOnly; // 2026-12-07: Google voice by speaker
+            if( google )
+            {
+                psi.ArgumentList.Add("-G"); psi.ArgumentList.Add(settings.GoogleCredentialsFile);
+                string key = req.Speaker ?? "Default";
+                string gv = !string.IsNullOrWhiteSpace(req.GoogleVoice) ? req.GoogleVoice! // 2026-12-07: Lua's choice first
+                    : settings.GoogleVoices.TryGetValue(key, out var v1) ? v1
+                    : settings.GoogleVoices.TryGetValue("Default", out var v2) ? v2 : "en-US-Neural2-C";
+                psi.ArgumentList.Add($"--voice={gv}");
+            }
+            else if( !string.IsNullOrWhiteSpace(req.Voice) )
             {
                 psi.ArgumentList.Add($"--voice={req.Voice}");
             }
@@ -50,7 +61,17 @@ namespace DcsTtsRelay
             {
                 psi.ArgumentList.Add("-s"); psi.ArgumentList.Add(s.ToString(CultureInfo.InvariantCulture));
             }
-            psi.ArgumentList.Add("-t"); psi.ArgumentList.Add(req.Text);
+            // 2026-12-07: Google gets SSML (-z): the speaker's speed as a rate, and {PAUSE} marks as real pauses;
+            // Windows voices: {PAUSE} -> a comma (a short natural pause)
+            if( google )
+            {
+                psi.ArgumentList.Add("-z");
+                psi.ArgumentList.Add("-t"); psi.ArgumentList.Add(BuildSsml(req.Text!, req.Speed));
+            }
+            else
+            {
+                psi.ArgumentList.Add("-t"); psi.ArgumentList.Add(req.Text!.Replace("{PAUSE}", ","));
+            }
 
             Stopwatch sw = Stopwatch.StartNew();
             try
@@ -78,12 +99,27 @@ namespace DcsTtsRelay
                     return;
                 }
                 if( settings.LogEachMessage || p.ExitCode != 0 )
-                    RelayLog.Write($"spoken in {sw.Elapsed.TotalSeconds:0.0} s (exit {p.ExitCode}): {req}");
+                    RelayLog.Write($"spoken in {sw.Elapsed.TotalSeconds:0.0} s (exit {p.ExitCode}){(google ? " [Google]" : "")}: {req}");
+                if( google && p.ExitCode != 0 && !ct.IsCancellationRequested ) // 2026-12-07: Google failed -> Windows voice
+                {
+                    RelayLog.Write("Google TTS failed (exit " + p.ExitCode + ") -- this line again with the Windows voice");
+                    await SpeakAsync(req, ct, windowsOnly: true);
+                }
             }
             catch( Exception ex )
             {
                 RelayLog.Write($"ERROR speaking {req}: {ex.Message}");
             }
+        }
+
+        /// <summary>2026-12-07: text -> SSML for Google. Speed as in Basic.TTS_SPEAKERS (1 = normal, each +1 = +8 %,
+        /// e.g. Magic 3 = 116 %); {PAUSE} = a 700 ms break (briefing sections).</summary>
+        private static string BuildSsml(string text, double? speed)
+        {
+            string esc = System.Security.SecurityElement.Escape(text) ?? "";
+            esc = esc.Replace("{PAUSE}", "<break time=\"700ms\"/>");
+            int rate = (int)Math.Round(Math.Clamp(100 + ((speed ?? 1) - 1) * 8, 60, 160));
+            return $"<speak><prosody rate=\"{rate}%\">{esc}</prosody></speak>";
         }
     }
 }
