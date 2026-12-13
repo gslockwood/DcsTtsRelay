@@ -11,20 +11,11 @@
     <Company>GreenFlashSoftware</Company>
     <Product>DCS TTS Relay</Product>
 	  <!-- 1.1.0.0 not in git yet-->
-    <Version>1.1.0.0</Version>
-    <!-- 2026-11-27: a Release build also PUBLISHES a standalone single-file exe (no .NET install needed) to
-         ..\publish\DcsTtsRelay.exe (+ DcsTtsRelay.json). StartDCS.ps1 starts that one. -->
+    <Version>1.1.1.0</Version> <!-- 2026-12-12: two single-file exes; the small one goes to the Apps folder -->
+    <!-- 2026-11-27 / 2026-12-12: a Release build also PUBLISHES (see PublishSingleFiles below). -->
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
-    <PublishDir>$(MSBuildProjectDirectory)\..\publish\</PublishDir>
   </PropertyGroup>
 
-  <PropertyGroup Condition="'$(_DcsTtsRelayPublishing)' == 'true'">
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
-    <SelfContained>true</SelfContained>
-    <PublishSingleFile>true</PublishSingleFile>
-    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
-    <DebugType>none</DebugType>
-  </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\UdpStringServerLibrary\UdpStringServerLibrary\UdpStringServerLibrary.csproj" />
@@ -38,13 +29,28 @@
     </None>
   </ItemGroup>
 
-  <!-- After a normal Release build: publish (self-contained, single file). The flag stops the publish from
-       triggering itself again. -->
-  <Target Name="DcsTtsRelayPublishAfterRelease" AfterTargets="Build"
-          Condition="'$(Configuration)' == 'Release' And '$(_DcsTtsRelayPublishing)' != 'true'">
-    <Message Importance="high" Text="DcsTtsRelay: publishing the single-file exe to $(PublishDir)" />
-    <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="Publish"
-             Properties="Configuration=Release;_DcsTtsRelayPublishing=true" />
+  <!-- 2026-12-12 (George): RELEASE builds only: after the regular build, publish two single-file exes to ..\publish\:
+         self-contained\DcsTtsRelay.exe        includes .NET, runs on any PC (big)
+         framework-dependent\DcsTtsRelay.exe   small, needs the the .NET 9 Desktop Runtime
+       and copy the SMALL one to the apps folder, Saved Games\DCS\GreenFlashSoftware\Apps\ (StartDCS.ps1 / the launcher
+       start that copy). Nothing goes to Program Files. InnerPublish=true stops the publishes (which build again) from
+       running this target again. -->
+  <Target Name="PublishSingleFiles" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' And '$(InnerPublish)' != 'true'">
+    <PropertyGroup>
+      <AppsDest>$(USERPROFILE)\Saved Games\DCS\GreenFlashSoftware\Apps\</AppsDest>
+      <PubSelf>$(MSBuildProjectDirectory)\..\publish\self-contained\</PubSelf>
+      <PubFdd>$(MSBuildProjectDirectory)\..\publish\framework-dependent\</PubFdd>
+    </PropertyGroup>
+    <Message Importance="high" Text="==== [1/2] publishing the SELF-CONTAINED single-file exe (includes .NET) ..." />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectFullPath)&quot; -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:InnerPublish=true -o &quot;$(PubSelf)&quot;" />
+    <Message Importance="high" Text="==== [2/2] publishing the FRAMEWORK-DEPENDENT single-file exe ..." />
+    <Exec Command="dotnet publish &quot;$(MSBuildProjectFullPath)&quot; -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:InnerPublish=true -o &quot;$(PubFdd)&quot;" />
+    <MakeDir Directories="$(AppsDest)" />
+    <Copy SourceFiles="$(PubFdd)DcsTtsRelay.exe" DestinationFolder="$(AppsDest)" />
+    <!-- its settings file sits beside the exe (RelaySettings.cs): copied only when the apps folder has none -->
+    <Copy SourceFiles="$(PubFdd)DcsTtsRelay.json" DestinationFolder="$(AppsDest)" Condition="!Exists('$(AppsDest)DcsTtsRelay.json')" />
+    <Message Importance="high" Text="==== COPIED: $(AppsDest)DcsTtsRelay.exe" />
   </Target>
+
 
 </Project>
