@@ -45,7 +45,7 @@ namespace DcsTtsRelay
             _icon = new NotifyIcon
             {
                 Icon = SystemIcons.Information,
-                Text = "DCS TTS Relay",
+                Text = "DCS TTS Relay - " + typeof(TrayContext).Assembly.GetName().Version, // 2026-12-12: the csproj <Version> (tray tooltip)
                 ContextMenuStrip = menu,
                 Visible = true,
             };
