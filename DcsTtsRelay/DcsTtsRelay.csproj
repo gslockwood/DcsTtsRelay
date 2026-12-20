@@ -11,7 +11,7 @@
     <Company>GreenFlashSoftware</Company>
     <Product>DCS TTS Relay</Product>
 	  <!-- 1.1.0.0 not in git yet-->
-    <Version>1.1.1.0</Version> <!-- 2026-12-12: two single-file exes; the small one goes to the Apps folder -->
+    <Version>1.1.2.0</Version> <!-- 2026-12-12: two single-file exes; the small one goes to the Apps folder -->
     <!-- 2026-11-27 / 2026-12-12: a Release build also PUBLISHES (see PublishSingleFiles below). -->
     <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
   </PropertyGroup>

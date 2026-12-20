@@ -66,7 +66,7 @@ namespace DcsTtsRelay
             if( google )
             {
                 psi.ArgumentList.Add("-z");
-                psi.ArgumentList.Add("-t"); psi.ArgumentList.Add(BuildSsml(req.Text!, req.Speed));
+                psi.ArgumentList.Add("-t"); psi.ArgumentList.Add(BuildSsml(req.Text!, req.Speed, req.Mood));
             }
             else
             {
@@ -100,7 +100,10 @@ namespace DcsTtsRelay
                 }
                 if( settings.LogEachMessage || p.ExitCode != 0 )
                     RelayLog.Write($"spoken in {sw.Elapsed.TotalSeconds:0.0} s (exit {p.ExitCode}){(google ? " [Google]" : "")}: {req}");
-                if( google && p.ExitCode != 0 && !ct.IsCancellationRequested ) // 2026-12-07: Google failed -> Windows voice
+                // 2026-12-07: Google failed -> Windows voice. 2026-12-18 (George): only when it failed BEFORE speaking (< 2 s) --
+                // the SRS program sometimes crashes on exit AFTER the whole line was spoken (exit -2146232797 after 14.4 s:
+                // Whisper's check-in was heard twice)
+                if( google && p.ExitCode != 0 && sw.Elapsed.TotalSeconds < 2 && !ct.IsCancellationRequested )
                 {
                     RelayLog.Write("Google TTS failed (exit " + p.ExitCode + ") -- this line again with the Windows voice");
                     await SpeakAsync(req, ct, windowsOnly: true);
@@ -113,13 +116,23 @@ namespace DcsTtsRelay
         }
 
         /// <summary>2026-12-07: text -> SSML for Google. Speed as in Basic.TTS_SPEAKERS (1 = normal, each +1 = +8 %,
-        /// e.g. Magic 3 = 116 %); {PAUSE} = a 700 ms break (briefing sections).</summary>
-        private static string BuildSsml(string text, double? speed)
+        /// e.g. Magic 3 = 116 %); {PAUSE} = a 700 ms break (briefing sections). Mood (acted, not a true emotion):
+        /// urgent / panic / angry / calm scale the rate and set pitch and volume.</summary>
+        private static string BuildSsml(string text, double? speed, string? mood = null)
         {
             string esc = System.Security.SecurityElement.Escape(text) ?? "";
             esc = esc.Replace("{PAUSE}", "<break time=\"700ms\"/>");
-            int rate = (int)Math.Round(Math.Clamp(100 + ((speed ?? 1) - 1) * 8, 60, 160));
-            return $"<speak><prosody rate=\"{rate}%\">{esc}</prosody></speak>";
+            double rate = Math.Clamp(100 + ((speed ?? 1) - 1) * 8, 60, 160);
+            (double rateMul, string pitch, string volume) = (mood ?? "").Trim().ToLowerInvariant() switch
+            {
+                "urgent" => (1.25, "+1st", "+3dB"),
+                "panic"  => (1.40, "+4st", "+6dB"),
+                "angry"  => (1.10, "-2st", "+6dB"),
+                "calm"   => (0.90, "-1st", "+0dB"),
+                _        => (1.00, "+0st", "+0dB"),
+            };
+            int r = (int)Math.Round(Math.Clamp(rate * rateMul, 60, 200));
+            return $"<speak><prosody rate=\"{r}%\" pitch=\"{pitch}\" volume=\"{volume}\">{esc}</prosody></speak>";
         }
     }
 }

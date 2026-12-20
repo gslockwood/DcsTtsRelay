@@ -26,6 +26,8 @@ namespace DcsTtsRelay
         [JsonPropertyName("speaker")] public string? Speaker { get; set; }
         /// <summary>2026-12-07: the Google voice Lua chose (Basic.VoiceFor: role / callsign / carrier); null = GoogleVoices map.</summary>
         [JsonPropertyName("gvoice")] public string? GoogleVoice { get; set; }
+        /// <summary>2026-12-07: delivery for Google lines -- "urgent" | "panic" | "angry" | "calm" (null = normal).</summary>
+        [JsonPropertyName("mood")] public string? Mood { get; set; }
 
         /// <summary>Arrival number, stamped on enqueue: a later "stop" for this speaker drops the request.</summary>
         [JsonIgnore] public long Seq { get; set; }
