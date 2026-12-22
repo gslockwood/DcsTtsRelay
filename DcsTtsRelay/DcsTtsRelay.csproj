@@ -8,8 +8,13 @@
     <UseWindowsForms>true</UseWindowsForms>
     <RootNamespace>DcsTtsRelay</RootNamespace>
     <AssemblyName>DcsTtsRelay</AssemblyName>
-    <Company>GreenFlashSoftware</Company>
     <Product>DCS TTS Relay</Product>
+    <!-- 2026-12-21 (George): the same licence block in every Green Flash Software project (LICENSE + NOTICE at the repo root) -->
+    <Authors>GSLockwood</Authors>
+    <Company>Green Flash Software</Company>
+    <Copyright>Copyright © 2026 Green Flash Software (GSLockwood). Licensed under the Apache License 2.0.</Copyright>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/gslockwood/DcsTtsRelay</RepositoryUrl>
 	  <!-- 1.1.0.0 not in git yet-->
     <Version>1.1.2.0</Version> <!-- 2026-12-12: two single-file exes; the small one goes to the Apps folder -->
     <!-- 2026-11-27 / 2026-12-12: a Release build also PUBLISHES (see PublishSingleFiles below). -->
