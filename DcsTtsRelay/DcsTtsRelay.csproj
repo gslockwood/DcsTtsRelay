@@ -23,7 +23,7 @@
 
 
   <ItemGroup>
-    <ProjectReference Include="..\..\..\UdpStringServerLibrary\UdpStringServerLibrary\UdpStringServerLibrary.csproj" />
+    <ProjectReference Include="..\..\UdpStringServerLibrary\UdpStringServerLibrary\UdpStringServerLibrary.csproj" />
   </ItemGroup>
 
   <ItemGroup>
